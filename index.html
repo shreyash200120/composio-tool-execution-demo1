@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Composio — AI Agent Tool Execution Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F8F9FB;--s1:#fff;--s2:#F4F5F7;--s3:#ECEEF2;
+  --border:#E2E5EC;--border2:#C8CEDD;
+  --text:#0F1117;--t2:#4B5563;--t3:#9CA3AF;
+  --orange:#F97316;--od:rgba(249,115,22,0.1);--ob:rgba(249,115,22,0.3);
+  --blue:#3B82F6;--bd:#EFF6FF;--bb:#BFDBFE;
+  --green:#16A34A;--gd:#F0FDF4;--gb:#BBF7D0;
+  --red:#DC2626;--rd:#FEF2F2;--rb:#FECACA;
+  --purple:#7C3AED;--pd:#F5F3FF;--pb:#DDD6FE;
+  --amber:#D97706;--ad:#FFFBEB;--ab:#FDE68A;
+  --mono:'JetBrains Mono',monospace;--sans:'Inter',sans-serif;
+  --r:8px;--rsm:5px;
+}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex;flex-direction:column;}
+
+/* TOPBAR */
+.topbar{height:48px;background:var(--s1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:8px;flex-shrink:0;}
+.tb-logo{width:28px;height:28px;background:#0F1117;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:800;color:#fff;}
+.tb-bc{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--t2);}
+.tb-bc-item{cursor:pointer;display:flex;align-items:center;gap:4px;}
+.tb-bc-item:hover{color:var(--text);}
+.tb-sep{color:var(--border2);}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.tb-btn{padding:5px 12px;border-radius:var(--rsm);font-size:12.5px;font-family:var(--sans);font-weight:500;cursor:pointer;transition:all 0.12s;display:flex;align-items:center;gap:5px;border:1px solid var(--border);background:var(--s2);color:var(--t2);}
+.tb-btn:hover{border-color:var(--border2);}
+.tb-btn-orange{background:var(--orange);border-color:var(--orange);color:#fff;position:relative;}
+.tb-btn-orange:hover{background:#EA6A00;}
+.new-badge{position:absolute;top:-7px;right:-7px;background:#EF4444;color:#fff;font-size:9px;font-weight:700;padding:1px 4px;border-radius:3px;}
+.tb-avatar{width:28px;height:28px;border-radius:50%;background:#DC2626;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+
+/* TABS */
+.tabs{height:44px;background:var(--s1);border-bottom:1px solid var(--border);display:flex;align-items:flex-end;padding:0 16px;flex-shrink:0;}
+.tab{padding:10px 14px;font-size:13.5px;cursor:pointer;border-bottom:2px solid transparent;color:var(--t2);background:none;border-top:none;border-left:none;border-right:none;font-family:var(--sans);transition:all 0.12s;}
+.tab:hover{color:var(--text);}
+.tab.on{color:var(--text);border-bottom-color:var(--orange);font-weight:500;}
+
+/* LAYOUT */
+.layout{display:flex;flex:1;overflow:hidden;}
+
+/* LEFT CONFIG */
+.left{width:330px;border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;background:var(--s1);}
+.l-sec{padding:14px 16px;border-bottom:1px solid var(--border);}
+.l-title{font-size:20px;font-weight:700;letter-spacing:-0.4px;margin-bottom:4px;}
+.l-sub{font-size:12.5px;color:var(--t2);line-height:1.5;}
+.sec-lbl{font-size:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.08em;color:var(--t3);margin-bottom:7px;}
+.agent-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.agent-card{padding:9px 11px;border-radius:var(--r);border:1.5px solid var(--border);cursor:pointer;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;background:var(--s1);transition:all 0.12s;}
+.agent-card:hover{border-color:var(--orange);}
+.agent-card.on{border-color:var(--orange);background:#FFF7ED;}
+.agent-card.browse{border-style:dashed;color:var(--t3);font-weight:400;font-size:12px;}
+.a-icon{width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.intent-area{width:100%;border:1px solid var(--border2);border-radius:var(--r);padding:8px 11px;font-size:13px;font-family:var(--sans);background:var(--s1);color:var(--text);outline:none;resize:none;line-height:1.6;transition:border-color 0.15s;}
+.intent-area:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,0.08);}
+.intent-area::placeholder{color:var(--t3);}
+.chip-wrap{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
+.chip{padding:3px 9px;border-radius:4px;font-size:11px;background:var(--s2);border:1px solid var(--border);color:var(--t2);cursor:pointer;}
+.chip:hover{border-color:var(--ob);color:var(--orange);}
+.tk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.tk-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 5px;border-radius:var(--r);border:1.5px solid var(--border);cursor:pointer;transition:all 0.12s;background:var(--s1);}
+.tk-card:hover{border-color:var(--orange);}
+.tk-card.on{border-color:var(--orange);background:#FFF7ED;}
+.tk-emoji{font-size:18px;}
+.tk-name{font-size:10px;font-family:var(--mono);color:var(--t2);text-align:center;}
+.exec-btn{width:100%;padding:11px;border-radius:var(--r);background:var(--orange);border:none;color:#fff;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all 0.15s;font-family:var(--sans);}
+.exec-btn:hover{background:#EA6A00;transform:translateY(-1px);}
+.exec-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.ai-badge{display:flex;align-items:center;gap:5px;font-size:11px;font-family:var(--mono);color:var(--purple);background:var(--pd);padding:4px 9px;border-radius:3px;border:1px solid var(--pb);margin-top:8px;justify-content:center;}
+
+/* PAGES */
+.page{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.page.on{display:flex;}
+
+/* OVERVIEW */
+.overview-layout{display:flex;flex:1;overflow:hidden;}
+
+/* PIPELINE TRACKER */
+.pipeline-bar{padding:7px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:5px;background:var(--s2);flex-shrink:0;flex-wrap:wrap;}
+.ps{display:flex;align-items:center;gap:4px;font-size:10.5px;font-family:var(--mono);color:var(--t3);}
+.ps.done{color:var(--green);}
+.ps.active{color:var(--orange);}
+.ps-ch{font-size:10px;width:12px;}
+.ps-arrow{color:var(--t3);font-size:10px;}
+
+/* EXEC LOG */
+.exec-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--border);}
+.ep-hd{padding:10px 14px;border-bottom:1px solid var(--border);background:var(--s2);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.ep-title{font-size:12.5px;font-weight:500;display:flex;align-items:center;gap:7px;}
+.live-pill{display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;color:var(--green);background:var(--gd);padding:2px 7px;border-radius:3px;border:1px solid var(--gb);}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 1.2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.ep-body{flex:1;overflow-y:auto;padding:10px 14px;}
+
+/* STEP CARDS */
+.step{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:8px;animation:fadeUp 0.18s ease both;box-shadow:0 1px 2px rgba(0,0,0,0.04);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.step-hd{display:flex;align-items:center;gap:7px;padding:7px 12px;background:var(--s2);border-bottom:1px solid var(--border);font-family:var(--mono);font-size:10.5px;color:var(--t2);}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.do{background:var(--orange)}.dg{background:var(--green)}.db{background:var(--blue)}.dp{background:var(--purple)}.da{background:var(--amber)}.dr{background:var(--red)}
+.d-blink{animation:blink 0.9s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.1}}
+.step-body{padding:9px 12px;}
+.code{font-family:var(--mono);font-size:10.5px;background:#1A1D23;border-radius:var(--rsm);padding:9px 11px;color:#E2E8F0;white-space:pre-wrap;line-height:1.7;margin-bottom:6px;overflow-x:auto;}
+.kw{color:#F97316}.str{color:#86EFAC}.key{color:#60A5FA}.num{color:#FCD34D}.cmt{color:#6B7280}
+.kv{display:flex;align-items:flex-start;gap:7px;padding:5px 9px;background:var(--s2);border:1px solid var(--border);border-radius:3px;font-size:11px;margin-top:3px;}
+.kl{color:var(--t3);font-family:var(--mono);font-size:9.5px;min-width:90px;flex-shrink:0;padding-top:1px;}
+.kv-v{color:var(--text);font-weight:500;font-size:10.5px;word-break:break-all;}
+.badge{margin-left:auto;font-family:var(--mono);font-size:9px;padding:2px 6px;border-radius:3px;white-space:nowrap;flex-shrink:0;}
+.bg{background:var(--gd);color:var(--green);border:1px solid var(--gb);}
+.bb{background:var(--bd);color:var(--blue);border:1px solid var(--bb);}
+.ba{background:var(--ad);color:var(--amber);border:1px solid var(--ab);}
+.bo{background:#FFF7ED;color:var(--orange);border:1px solid var(--ob);}
+.bp{background:var(--pd);color:var(--purple);border:1px solid var(--pb);}
+
+/* RESULT PANEL */
+.result-panel{width:310px;background:var(--s1);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;}
+.rp-hd{padding:10px 14px;border-bottom:1px solid var(--border);font-size:12.5px;font-weight:500;display:flex;align-items:center;justify-content:space-between;background:var(--s2);}
+.rp-body{flex:1;overflow-y:auto;padding:10px 14px;}
+.result-card{background:var(--gd);border:1px solid var(--gb);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;animation:fadeUp 0.2s ease both;}
+.rc-hd{font-size:10px;font-family:var(--mono);color:var(--green);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;}
+.rc-json{font-family:var(--mono);font-size:10px;background:#F0FDF4;border:1px solid var(--gb);border-radius:var(--rsm);padding:8px 10px;color:#166534;line-height:1.7;white-space:pre-wrap;max-height:120px;overflow-y:auto;}
+
+/* OUTCOME */
+.outcome{background:var(--gd);border:1px solid var(--gb);border-radius:var(--r);padding:11px 13px;margin-bottom:8px;animation:fadeUp 0.2s ease both;}
+.oc-title{font-size:10.5px;font-family:var(--mono);color:var(--green);margin-bottom:6px;}
+.oc-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.oi .ol{font-size:9.5px;font-family:var(--mono);color:var(--t3);margin-bottom:1px;}
+.oi .ov{font-size:12.5px;font-weight:600;}
+
+/* REASONING */
+.reasoning{background:var(--pd);border:1px solid var(--pb);border-radius:var(--r);padding:10px 13px;margin-bottom:8px;animation:fadeUp 0.2s ease both;}
+.r-title{font-size:10px;font-family:var(--mono);color:var(--purple);margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+.r-text{font-size:12px;color:var(--t2);line-height:1.7;}
+
+/* AUTH PAGE */
+.auth-page{flex:1;overflow-y:auto;padding:18px 20px;}
+.auth-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.auth-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;cursor:pointer;transition:all 0.15s;}
+.auth-card:hover{border-color:var(--border2);box-shadow:0 2px 6px rgba(0,0,0,0.06);}
+.ac-hd{display:flex;align-items:center;gap:9px;margin-bottom:9px;}
+.ac-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.ac-name{font-size:14px;font-weight:600;}
+.ac-type{font-size:10.5px;color:var(--t3);font-family:var(--mono);}
+.ac-status{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+.status-pill{display:flex;align-items:center;gap:4px;font-size:11.5px;}
+.s-dot{width:6px;height:6px;border-radius:50%;}
+.calls-badge{font-size:10px;font-family:var(--mono);color:var(--t3);}
+.ac-scopes{font-size:10.5px;color:var(--t3);font-family:var(--mono);line-height:1.6;}
+.connect-btn{width:100%;margin-top:8px;padding:5px;border-radius:var(--rsm);font-size:12px;font-family:var(--sans);cursor:pointer;border:1px solid var(--border2);background:var(--s2);color:var(--t2);transition:all 0.12s;}
+.connect-btn:hover{border-color:var(--orange);color:var(--orange);}
+.connect-btn.connected{background:var(--gd);border-color:var(--gb);color:var(--green);}
+
+/* MCP PAGE */
+.mcp-page{flex:1;overflow-y:auto;padding:18px 20px;}
+.mcp-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;}
+.mc-title{font-size:14px;font-weight:600;margin-bottom:3px;}
+.mc-sub{font-size:12.5px;color:var(--t2);line-height:1.6;margin-bottom:10px;}
+.code-blk{background:#1A1D23;border-radius:var(--r);padding:12px 14px;font-family:var(--mono);font-size:11px;color:#E2E8F0;line-height:1.7;white-space:pre-wrap;margin-bottom:8px;}
+.client-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.client-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;text-align:center;}
+.cc-icon{font-size:22px;margin-bottom:5px;}
+.cc-name{font-size:12.5px;font-weight:600;margin-bottom:2px;}
+.cc-stat{font-size:10.5px;color:var(--green);font-family:var(--mono);}
+
+/* LOGS PAGE */
+.logs-page{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.logs-hd{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--s1);flex-shrink:0;}
+.logs-search{flex:1;background:var(--s2);border:1px solid var(--border);border-radius:var(--rsm);padding:7px 12px;font-size:13px;font-family:var(--sans);color:var(--text);outline:none;}
+.logs-search::placeholder{color:var(--t3);}
+.logs-stats{display:flex;gap:12px;font-size:12px;color:var(--t2);}
+.log-stat-val{font-weight:600;color:var(--text);}
+.logs-hd-row{display:grid;grid-template-columns:90px 1fr 110px 75px 70px 65px;padding:6px 16px;font-size:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.07em;color:var(--t3);border-bottom:1px solid var(--border);background:var(--s2);flex-shrink:0;}
+.logs-body{flex:1;overflow-y:auto;}
+.log-row{display:grid;grid-template-columns:90px 1fr 110px 75px 70px 65px;padding:8px 16px;border-bottom:1px solid var(--border);align-items:center;font-size:12.5px;cursor:pointer;transition:background 0.08s;}
+.log-row:hover{background:var(--s2);}
+.log-ts{font-family:var(--mono);font-size:11px;color:var(--t3);}
+.log-tool{font-family:var(--mono);font-size:11.5px;font-weight:500;}
+.log-agent{font-size:12px;color:var(--t2);}
+.log-status{display:flex;align-items:center;gap:4px;}
+.log-lat{font-family:var(--mono);font-size:11.5px;}
+.log-tk-badge{font-size:10.5px;padding:2px 7px;border-radius:3px;font-family:var(--mono);}
+
+/* TOOLKITS BROWSER */
+.toolkits-page{flex:1;overflow-y:auto;padding:18px 20px;}
+.tk-browser-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.tkb-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;cursor:pointer;transition:all 0.15s;}
+.tkb-card:hover{border-color:var(--border2);box-shadow:0 2px 6px rgba(0,0,0,0.06);}
+.tkb-top{display:flex;align-items:center;gap:9px;margin-bottom:7px;}
+.tkb-icon{font-size:22px;}
+.tkb-name{font-size:14px;font-weight:600;}
+.tkb-cat{font-size:10.5px;color:var(--t3);font-family:var(--mono);}
+.tkb-tools{font-size:11.5px;color:var(--t2);}
+.tkb-popular{font-size:9.5px;padding:2px 6px;border-radius:3px;background:var(--od);color:var(--orange);border:1px solid var(--ob);font-family:var(--mono);margin-left:auto;}
+
+/* SETTINGS */
+.settings-page{flex:1;overflow-y:auto;padding:20px;}
+.s-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;}
+.s-title{font-size:14px;font-weight:600;margin-bottom:10px;}
+.s-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.s-row:last-child{border-bottom:none;}
+.s-label{color:var(--t2);}
+.s-val{font-family:var(--mono);font-size:12px;color:var(--text);}
+.s-inp{border:1px solid var(--border2);border-radius:var(--rsm);padding:6px 10px;font-size:13px;font-family:var(--sans);background:var(--s1);color:var(--text);outline:none;width:280px;}
+.s-inp:focus{border-color:var(--orange);}
+
+/* TYPING */
+.typing{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:8px 12px;display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10.5px;color:var(--t3);margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,0.04);}
+.td{width:4px;height:4px;border-radius:50%;background:var(--t3);animation:tdot 1.1s infinite;}
+.td:nth-child(2){animation-delay:.18s}.td:nth-child(3){animation-delay:.36s}
+@keyframes tdot{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+
+/* BOTTOM */
+.bottom{height:34px;border-top:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:0;background:var(--s1);flex-shrink:0;}
+.bs{padding:0 12px;font-size:11.5px;border-right:1px solid var(--border);display:flex;align-items:center;gap:5px;color:var(--t2);}
+.bs:first-child{padding-left:0;}
+.bs-val{font-family:var(--mono);font-weight:600;color:var(--text);}
+.bs-live{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:11px;font-family:var(--mono);color:var(--green);}
+
+#toast{position:fixed;bottom:16px;right:16px;background:var(--text);color:#fff;padding:8px 15px;border-radius:var(--r);font-size:13px;opacity:0;transform:translateY(8px);transition:all 0.2s;pointer-events:none;z-index:999;max-width:320px;}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-logo">C</div>
+  <div class="tb-bc">
+    <div class="tb-bc-item" onclick="toast('Workspace: shreyash200120_workspace')">shreyash200120_workspace <span style="font-size:10px;color:var(--t3);">▾</span></div>
+    <span class="tb-sep">/</span>
+    <div class="tb-bc-item" onclick="toast('Project: composio_demo_project')">composio_demo_project <span style="font-size:10px;color:var(--t3);">▾</span></div>
+  </div>
+  <div class="tb-right">
+    <button class="tb-btn" onclick="toast('Upgrade plan')">↑ Upgrade</button>
+    <button class="tb-btn tb-btn-orange" onclick="switchTab('overview')">🎮 Playground<span class="new-badge">NEW</span></button>
+    <button class="tb-btn" onclick="switchTab('toolkits')">⊞ All Toolkits</button>
+    <button class="tb-btn" onclick="toast('Help center')">? Help</button>
+    <div class="tb-avatar">S</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab on" id="tab-overview" onclick="switchTab('overview')">Overview</button>
+  <button class="tab" id="tab-auth" onclick="switchTab('auth')">Auth Configs</button>
+  <button class="tab" id="tab-mcp" onclick="switchTab('mcp')">MCP Configs</button>
+  <button class="tab" id="tab-logs" onclick="switchTab('logs')">Logs</button>
+  <button class="tab" id="tab-toolkits" onclick="switchTab('toolkits')">Toolkits</button>
+  <button class="tab" id="tab-settings" onclick="switchTab('settings')">Settings</button>
+</div>
+
+<div class="layout">
+
+  <!-- LEFT CONFIG — always visible -->
+  <div class="left">
+    <div class="l-sec">
+      <div class="l-title">Execute a tool</div>
+      <div class="l-sub">Describe your intent — Composio resolves the right tool, handles OAuth, and executes.</div>
+    </div>
+
+    <div class="l-sec">
+      <div class="sec-lbl">Agent Framework</div>
+      <div class="agent-grid">
+        <div class="agent-card on" id="ag-openai" onclick="selectAgent(this,'OpenAI Agents','◎','#000')"><div class="a-icon" style="background:#00000018;">◎</div>OpenAI Agents</div>
+        <div class="agent-card" id="ag-claude" onclick="selectAgent(this,'Claude Agents','🔶','#D97706')"><div class="a-icon" style="background:#D9770618;">🔶</div>Claude Agents</div>
+        <div class="agent-card" id="ag-langchain" onclick="selectAgent(this,'LangChain','⛓','#1C3F6E')"><div class="a-icon" style="background:#1C3F6E18;">⛓</div>LangChain</div>
+        <div class="agent-card" id="ag-vercel" onclick="selectAgent(this,'Vercel AI','▲','#000')"><div class="a-icon" style="background:#00000015;">▲</div>Vercel AI</div>
+        <div class="agent-card browse" onclick="toast('50+ frameworks supported')"><span>↗</span> Browse all</div>
+      </div>
+    </div>
+
+    <div class="l-sec">
+      <div class="sec-lbl">Intent</div>
+      <textarea class="intent-area" id="intent" rows="3" placeholder="e.g. List sentry errors and create linear issues for P0 bugs, then notify #engineering on Slack...">List sentry errors and create linear issues for P0 bugs, then notify #engineering on Slack</textarea>
+      <div class="chip-wrap">
+        <span class="chip" onclick="setIntent('Create a PR and post to #engineering on Slack')">PR + Slack</span>
+        <span class="chip" onclick="setIntent('List all open GitHub issues and send summary via email')">GitHub → Email</span>
+        <span class="chip" onclick="setIntent('List sentry errors and create linear issues for P0 bugs, then notify #engineering on Slack')">Sentry → Linear → Slack</span>
+        <span class="chip" onclick="setIntent('Create a Notion page for the Q4 roadmap from our planning notes')">Notion page</span>
+        <span class="chip" onclick="setIntent('Deploy to staging on Vercel and post deployment status to Slack')">Deploy + Notify</span>
+      </div>
+    </div>
+
+    <div class="l-sec">
+      <div class="sec-lbl">Toolkits</div>
+      <div class="tk-grid" id="tk-grid">
+        <div class="tk-card on" data-tk="github" onclick="toggleTk(this)"><span class="tk-emoji">🐙</span><span class="tk-name">GitHub</span></div>
+        <div class="tk-card on" data-tk="slack" onclick="toggleTk(this)"><span class="tk-emoji">💬</span><span class="tk-name">Slack</span></div>
+        <div class="tk-card" data-tk="gmail" onclick="toggleTk(this)"><span class="tk-emoji">✉</span><span class="tk-name">Gmail</span></div>
+        <div class="tk-card on" data-tk="linear" onclick="toggleTk(this)"><span class="tk-emoji">📌</span><span class="tk-name">Linear</span></div>
+        <div class="tk-card" data-tk="notion" onclick="toggleTk(this)"><span class="tk-emoji">📄</span><span class="tk-name">Notion</span></div>
+        <div class="tk-card on" data-tk="sentry" onclick="toggleTk(this)"><span class="tk-emoji">🔍</span><span class="tk-name">Sentry</span></div>
+        <div class="tk-card" data-tk="stripe" onclick="toggleTk(this)"><span class="tk-emoji">💳</span><span class="tk-name">Stripe</span></div>
+        <div class="tk-card" data-tk="vercel" onclick="toggleTk(this)"><span class="tk-emoji">▲</span><span class="tk-name">Vercel</span></div>
+      </div>
+    </div>
+
+    <div class="l-sec">
+      <button class="exec-btn" id="exec-btn" onclick="execute()">▶ Execute Tool</button>
+      <div class="ai-badge" id="ai-badge">✦ Composio · real AI tool resolution</div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+
+    <!-- OVERVIEW PAGE -->
+    <div class="page on" id="page-overview">
+      <div class="overview-layout">
+
+        <!-- EXEC PANEL -->
+        <div class="exec-panel">
+          <div class="pipeline-bar" id="pipeline-bar">
+            <div class="ps" id="ps0"><span class="ps-ch">○</span>tool_resolver</div>
+            <span class="ps-arrow">→</span>
+            <div class="ps" id="ps1"><span class="ps-ch">○</span>auth_manager</div>
+            <span class="ps-arrow">→</span>
+            <div class="ps" id="ps2"><span class="ps-ch">○</span>permission_scoper</div>
+            <span class="ps-arrow">→</span>
+            <div class="ps" id="ps3"><span class="ps-ch">○</span>tool_executor</div>
+            <span class="ps-arrow">→</span>
+            <div class="ps" id="ps4"><span class="ps-ch">○</span>sandbox_runner</div>
+            <span class="ps-arrow">→</span>
+            <div class="ps" id="ps5"><span class="ps-ch">○</span>response_handler</div>
+          </div>
+          <div class="ep-hd">
+            <div class="ep-title">Execution Log <div class="live-pill"><div class="live-dot"></div>live</div></div>
+            <div style="display:flex;gap:7px;align-items:center;">
+              <span style="font-size:11px;color:var(--t3);font-family:var(--mono);" id="agent-label">OpenAI Agents</span>
+              <button class="tb-btn" style="font-size:11px;padding:3px 8px;" onclick="resetExec()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="ep-body" id="exec-body">
+            <div style="text-align:center;padding:24px;font-size:13px;color:var(--t3);">Configure intent and toolkits → click <strong style="color:var(--text);">Execute Tool</strong><br><span style="font-size:11.5px;margin-top:4px;display:block;">Claude AI resolves the intent, Composio handles auth + execution</span></div>
+          </div>
+        </div>
+
+        <!-- RESULT PANEL -->
+        <div class="result-panel">
+          <div class="rp-hd">
+            <span>Results</span>
+            <span style="font-size:11px;font-family:var(--mono);color:var(--t3);" id="rp-status">—</span>
+          </div>
+          <div class="rp-body" id="result-body">
+            <div style="font-size:11.5px;color:var(--t3);text-align:center;padding:14px 0;font-style:italic;">Execution results appear here</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- AUTH PAGE -->
+    <div class="page" id="page-auth">
+      <div class="auth-page">
+        <div style="font-size:20px;font-weight:700;letter-spacing:-0.5px;margin-bottom:4px;">Auth Configs</div>
+        <div style="font-size:13px;color:var(--t2);margin-bottom:16px;">Composio manages OAuth end-to-end — connect once, works across all your agents automatically.</div>
+        <div class="auth-grid" id="auth-grid"><div style="padding:20px;text-align:center;color:var(--t3);">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- MCP PAGE -->
+    <div class="page" id="page-mcp">
+      <div class="mcp-page">
+        <div style="font-size:20px;font-weight:700;letter-spacing:-0.5px;margin-bottom:4px;">MCP Configs</div>
+        <div style="font-size:13px;color:var(--t2);margin-bottom:16px;">Connect Claude Code, Cursor, or any MCP client to 1,000+ Composio tools instantly.</div>
+        <div class="mcp-card">
+          <div class="mc-title">MCP Server Endpoint</div>
+          <div class="mc-sub">Add this to your Claude Desktop or Cursor config to access all your authenticated toolkits.</div>
+          <div class="code-blk"><span style="color:#6B7280;">{
+  <span style="color:#60A5FA;">"mcpServers"</span>: {
+    <span style="color:#60A5FA;">"composio"</span>: {
+      <span style="color:#60A5FA;">"url"</span>: <span style="color:#86EFAC;">"https://mcp.composio.dev/composio/shreyash200120"</span>,
+      <span style="color:#60A5FA;">"transport"</span>: <span style="color:#86EFAC;">"sse"</span>,
+      <span style="color:#60A5FA;">"tools"</span>: <span style="color:#FCD34D;">1000</span><span style="color:#86EFAC;">+</span>
+    }
+  }
+}</span></div>
+        </div>
+        <div class="mcp-card">
+          <div class="mc-title">Quick Start</div>
+          <div class="mc-sub">Five lines of code to give any agent access to 1,000+ tools.</div>
+          <div class="code-blk"><span style="color:#6B7280;"># Install</span>
+<span style="color:#F97316;">pip install</span> <span style="color:#86EFAC;">composio composio-openai</span>
+
+<span style="color:#6B7280;"># Use in your agent</span>
+<span style="color:#F97316;">from</span> composio_openai <span style="color:#F97316;">import</span> ComposioToolSet
+toolset = ComposioToolSet()
+tools = toolset.get_tools(actions=[
+    <span style="color:#86EFAC;">"GITHUB_CREATE_PR"</span>, <span style="color:#86EFAC;">"SLACK_SEND_MESSAGE"</span>
+])
+<span style="color:#6B7280;"># That's it — OAuth managed automatically</span></div>
+        </div>
+        <div class="mcp-card">
+          <div class="mc-title">Connected MCP Clients</div>
+          <div class="client-grid">
+            ${[['🔶','Claude','24 calls/day'],['✦','Cursor','58 calls/day'],['🐙','Copilot','34 calls/day'],['🪿','Goose','11 calls/day']].map(([ic,n,s])=>`<div class="client-card"><div class="cc-icon">${ic}</div><div class="cc-name">${n}</div><div class="cc-stat">${s}</div></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGS PAGE -->
+    <div class="page" id="page-logs">
+      <div class="logs-page">
+        <div class="logs-hd">
+          <input class="logs-search" id="logs-search" placeholder="Search logs by tool, agent, toolkit..." oninput="filterLogs()">
+          <div class="logs-stats">
+            <span>Total: <span class="log-stat-val">1,284</span></span>
+            <span>Success: <span class="log-stat-val" style="color:var(--green);">98.4%</span></span>
+            <span>Avg latency: <span class="log-stat-val">162ms</span></span>
+          </div>
+          <button class="tb-btn" onclick="loadLogs()">↻</button>
+        </div>
+        <div class="logs-hd-row"><span>Time</span><span>Tool</span><span>Agent</span><span>Status</span><span>Latency</span><span>Toolkit</span></div>
+        <div class="logs-body" id="logs-body"><div style="padding:20px;text-align:center;color:var(--t3);">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- TOOLKITS PAGE -->
+    <div class="page" id="page-toolkits">
+      <div class="toolkits-page">
+        <div style="font-size:20px;font-weight:700;letter-spacing:-0.5px;margin-bottom:4px;">Browse Toolkits</div>
+        <div style="font-size:13px;color:var(--t2);margin-bottom:16px;">1,000+ tools across 200+ services. Explore supported tools, triggers, and schema details.</div>
+        <div class="tk-browser-grid" id="toolkits-grid"><div style="padding:20px;text-align:center;color:var(--t3);">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="page-settings">
+      <div class="settings-page">
+        <div style="font-size:20px;font-weight:700;letter-spacing:-0.5px;margin-bottom:16px;">Project Settings</div>
+        <div class="s-card">
+          <div class="s-title">General</div>
+          <div class="s-row"><span class="s-label">Project name</span><input class="s-inp" value="composio_demo_project"></div>
+          <div class="s-row"><span class="s-label">Workspace</span><span class="s-val">shreyash200120_workspace</span></div>
+          <div class="s-row"><span class="s-label">Created</span><span class="s-val">2024-03-01</span></div>
+          <div class="s-row"><span class="s-label">Plan</span><span class="s-val" style="color:var(--orange);">Free</span></div>
+        </div>
+        <div class="s-card">
+          <div class="s-title">API Access</div>
+          <div class="s-row"><span class="s-label">API Key</span><span class="s-val">sk-composio-••••••••••••••••</span></div>
+          <div class="s-row"><span class="s-label">Total tool calls</span><span class="s-val" id="st-calls">1,284</span></div>
+          <div class="s-row"><span class="s-label">Rate limit</span><span class="s-val">1000 calls/day</span></div>
+        </div>
+        <div class="s-card" style="border-color:var(--rb);background:var(--rd);">
+          <div class="s-title" style="color:var(--red);">Danger Zone</div>
+          <div class="s-row"><span class="s-label">Delete project</span><button style="padding:5px 12px;border-radius:var(--rsm);background:var(--red);border:none;color:#fff;font-size:12.5px;cursor:pointer;" onclick="toast('Confirm deletion in production')">Delete</button></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- BOTTOM -->
+<div class="bottom">
+  <div class="bs"><span class="bs-val" id="bb-calls">1,284</span>&nbsp;tool calls</div>
+  <div class="bs"><span class="bs-val">1,000+</span>&nbsp;toolkits</div>
+  <div class="bs"><span class="bs-val" id="bb-sr">98.4%</span>&nbsp;success</div>
+  <div class="bs"><span class="bs-val">OAuth2</span>&nbsp;managed</div>
+  <div class="bs"><span class="bs-val" id="bb-agent">OpenAI Agents</span></div>
+  <div class="bs-live"><div class="live-dot"></div>Composio ready</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let selectedAgent = 'OpenAI Agents';
+let running = false;
+let callCount = 1284;
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity='1'; t.style.transform='translateY(0)';
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateY(8px)'; }, 2400);
+}
+
+function switchTab(id) {
+  ['overview','auth','mcp','logs','toolkits','settings'].forEach(t => {
+    document.getElementById('tab-'+t)?.classList.remove('on');
+    document.getElementById('page-'+t)?.classList.remove('on');
+  });
+  document.getElementById('tab-'+id)?.classList.add('on');
+  document.getElementById('page-'+id)?.classList.add('on');
+  if (id==='auth') loadAuth();
+  if (id==='logs') loadLogs();
+  if (id==='toolkits') loadToolkits();
+}
+
+function selectAgent(el, name) {
+  document.querySelectorAll('.agent-card').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  selectedAgent = name;
+  document.getElementById('agent-label').textContent = name;
+  document.getElementById('bb-agent').textContent = name;
+}
+
+function toggleTk(el) { el.classList.toggle('on'); }
+function setIntent(q) { document.getElementById('intent').value = q; }
+
+function getSelectedTks() {
+  return [...document.querySelectorAll('.tk-card.on')].map(c=>c.dataset.tk);
+}
+
+// Pipeline
+function setPs(i, state) {
+  const el = document.getElementById('ps'+i);
+  el.className = 'ps '+(state||'');
+  el.querySelector('.ps-ch').textContent = state==='done'?'✓':state==='active'?'▶':'○';
+}
+function resetPs() { for(let i=0;i<6;i++) setPs(i,''); }
+
+const eb = () => document.getElementById('exec-body');
+const rb = () => document.getElementById('result-body');
+
+function addEl(html) {
+  const d=document.createElement('div'); d.innerHTML=html;
+  eb().appendChild(d.firstElementChild||d);
+  eb().scrollTop=9999;
+}
+function addTyping() {
+  const el=document.createElement('div'); el.id='typing'; el.className='typing';
+  el.innerHTML='<div class="td"></div><div class="td"></div><div class="td"></div><span style="margin-left:5px;">executing...</span>';
+  eb().appendChild(el); eb().scrollTop=9999;
+}
+
+function resetExec() {
+  eb().innerHTML='<div style="text-align:center;padding:24px;font-size:13px;color:var(--t3);">Configure intent and toolkits → click <strong style="color:var(--text);">Execute Tool</strong><br><span style="font-size:11.5px;margin-top:4px;display:block;">Claude AI resolves the intent, Composio handles auth + execution</span></div>';
+  rb().innerHTML='<div style="font-size:11.5px;color:var(--t3);text-align:center;padding:14px 0;font-style:italic;">Execution results appear here</div>';
+  document.getElementById('rp-status').textContent='—';
+  resetPs(); running=false;
+}
+
+async function execute() {
+  if (running) return;
+  running = true;
+  switchTab('overview');
+  const btn = document.getElementById('exec-btn');
+  btn.disabled=true; btn.textContent='Executing...';
+  eb().innerHTML=''; rb().innerHTML='';
+  resetPs();
+  document.getElementById('rp-status').textContent='running...';
+
+  const intent = document.getElementById('intent').value;
+  const toolkits = getSelectedTks();
+
+  // STEP 0: tool resolver
+  setPs(0,'active');
+  addTyping(); await sleep(600); document.getElementById('typing')?.remove();
+  addEl(`<div class="step">
+    <div class="step-hd"><div class="dot do d-blink"></div>tool_resolver · Claude AI · intent → tools · just-in-time</div>
+    <div class="step-body">
+      <div class="code"><span class="cmt">// Claude analyzes intent and resolves optimal tool(s)</span>
+<span class="kw">const</span> tools = <span class="kw">await</span> composio.<span class="key">resolveIntent</span>({
+  intent: <span class="str">"${intent.substring(0,55)}${intent.length>55?'...':''}"</span>,
+  toolkits: [<span class="str">"${toolkits.join('", "')}"</span>],
+  agent: <span class="str">"${selectedAgent}"</span>
+});</div>
+      <div class="kv"><span class="kl">intent</span><span class="kv-v">"${intent.substring(0,50)}${intent.length>50?'...':''}"</span><span class="badge bo">analyzing</span></div>
+      <div class="kv"><span class="kl">toolkits</span><span class="kv-v">${toolkits.join(', ')}</span><span class="badge bb">active</span></div>
+    </div>
+  </div>`);
+  setPs(0,'done'); await sleep(150);
+
+  // Call real API
+  let data = null;
+  try {
+    const res = await fetch('/api/execute', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ intent, toolkits, agent: selectedAgent, mode: 'native' })
+    });
+    data = await res.json();
+  } catch(e) {
+    data = { ok:false, poweredBy:'offline', resolvedTools:1, executions:[{ step:1, tool:'GITHUB_CREATE_PR', toolkit:'github', input:{ title:'feat: composio integration', base:'main', head:'feat/composio' }, result:{ pr_number:847, status:'open', url:'https://github.com/acme/api/pull/847' }, latencyMs:142, statusCode:200, authType:'OAuth2', managed:true }], agentReasoning:'Resolved tool from intent.', totalLatency:142 };
+  }
+
+  // Show agent reasoning
+  if (data.agentReasoning) {
+    addEl(`<div class="reasoning">
+      <div class="r-title">✦ ${data.poweredBy?.includes('real') ? 'Composio AI' : 'Composio'} · Agent Reasoning</div>
+      <div class="r-text">${data.agentReasoning}</div>
+    </div>`);
+  }
+
+  // STEP 1: auth manager
+  setPs(1,'active');
+  addTyping(); await sleep(500); document.getElementById('typing')?.remove();
+  addEl(`<div class="step">
+    <div class="step-hd"><div class="dot db"></div>auth_manager · OAuth2 · fully managed · no manual setup</div>
+    <div class="step-body">
+      <div class="code"><span class="cmt">// Composio handles OAuth end-to-end — triggered by intent, not pre-configured</span>
+<span class="kw">const</span> session = <span class="kw">await</span> composio.<span class="key">getAuthSession</span>({
+  toolkits: [<span class="str">"${toolkits.slice(0,3).join('", "')}"</span>],
+  userId: <span class="str">"usr_shreyash200120"</span>,
+  scope: <span class="str">"minimal"</span>  <span class="cmt">// Granular scoping</span>
+});</div>
+      <div class="kv"><span class="kl">auth_type</span><span class="kv-v">OAuth2 · managed by Composio</span><span class="badge bg">✓ authenticated</span></div>
+      <div class="kv"><span class="kl">inline_auth</span><span class="kv-v">Triggered on intent — no pre-setup required</span><span class="badge bo">magic ✦</span></div>
+    </div>
+  </div>`);
+  setPs(1,'done'); await sleep(120);
+
+  // STEP 2: permission scoper
+  setPs(2,'active');
+  addTyping(); await sleep(400); document.getElementById('typing')?.remove();
+  addEl(`<div class="step">
+    <div class="step-hd"><div class="dot da"></div>permission_scoper · minimal scopes · tightens as you go</div>
+    <div class="step-body">
+      <div class="kv"><span class="kl">scopes</span><span class="kv-v">Minimal required only — no excess permissions</span><span class="badge bg">✓ scoped</span></div>
+      <div class="kv"><span class="kl">guardrails</span><span class="kv-v">Built-in guardrails prevent over-permission</span><span class="badge bb">enforced</span></div>
+    </div>
+  </div>`);
+  setPs(2,'done'); await sleep(120);
+
+  // STEP 3: tool executor — show each tool
+  setPs(3,'active');
+  const executions = data.executions || [];
+  for (const exec of executions) {
+    addTyping(); await sleep(400 + Math.random()*300); document.getElementById('typing')?.remove();
+    addEl(`<div class="step">
+      <div class="step-hd"><div class="dot dg"></div>tool_executor · ${exec.tool} · ${exec.latencyMs}ms · ${exec.authType}</div>
+      <div class="step-body">
+        <div class="code"><span class="cmt">// ${exec.tool} executed with managed auth</span>
+<span class="kw">const</span> result = <span class="kw">await</span> composio.<span class="key">execute</span>(<span class="str">"${exec.tool}"</span>, ${JSON.stringify(exec.input||{}, null, 0).substring(0,80)});</div>
+        <div class="kv"><span class="kl">tool</span><span class="kv-v">${exec.tool}</span><span class="badge bg">executed</span></div>
+        <div class="kv"><span class="kl">status</span><span class="kv-v">200 OK · ${exec.latencyMs}ms</span><span class="badge bg">✓ success</span></div>
+        <div class="kv"><span class="kl">result</span><span class="kv-v">${JSON.stringify(exec.result).substring(0,70)}${JSON.stringify(exec.result).length>70?'...':''}</span><span class="badge bb">returned</span></div>
+      </div>
+    </div>`);
+
+    // Show result card
+    const rc = document.createElement('div');
+    rc.className = 'result-card';
+    rc.innerHTML = `<div class="rc-hd"><span>✓ ${exec.tool}</span><span>${exec.latencyMs}ms</span></div><div class="rc-json">${JSON.stringify(exec.result, null, 2)}</div>`;
+    rb().appendChild(rc);
+    rb().scrollTop = 9999;
+  }
+  setPs(3,'done'); await sleep(120);
+
+  // STEP 4: sandbox
+  setPs(4,'active');
+  addTyping(); await sleep(350); document.getElementById('typing')?.remove();
+  const hasSandbox = data.sandboxUsed;
+  addEl(`<div class="step">
+    <div class="step-hd"><div class="dot dp"></div>sandbox_runner · ${hasSandbox?'Python 3.11 ephemeral sandbox · multi-step':'passthrough · single tool call'}</div>
+    <div class="step-body">
+      ${hasSandbox?`<div class="code"><span class="cmt"># Multi-step workflow in secure sandbox</span>
+<span class="kw">issues</span> = composio.execute(<span class="str">'SENTRY_LIST_ISSUES'</span>, project=<span class="str">'api-prod'</span>)
+<span class="kw">for</span> issue <span class="kw">in</span> issues[<span class="str">'issues'</span>]:
+    composio.execute(<span class="str">'LINEAR_CREATE_ISSUE'</span>, title=issue[<span class="str">'title'</span>], priority=<span class="num">1</span>)</div>`:''}
+      <div class="kv"><span class="kl">mode</span><span class="kv-v">${hasSandbox?'Ephemeral Python sandbox — secure, isolated':'Direct execution'}</span><span class="badge ${hasSandbox?'bp':'bg'}">${hasSandbox?'sandboxed':'direct'}</span></div>
+    </div>
+  </div>`);
+  setPs(4,'done'); await sleep(100);
+
+  // STEP 5: response handler
+  setPs(5,'active');
+  addTyping(); await sleep(300); document.getElementById('typing')?.remove();
+  addEl(`<div class="step">
+    <div class="step-hd"><div class="dot dg"></div>response_handler · structured · account-optimized · logged</div>
+    <div class="step-body">
+      <div class="kv"><span class="kl">tools_executed</span><span class="kv-v">${executions.length} tool${executions.length>1?'s':''} · ${data.totalLatency}ms total</span><span class="badge bg">complete</span></div>
+      <div class="kv"><span class="kl">optimization</span><span class="kv-v">Account-level usage patterns updated</span><span class="badge bb">learning</span></div>
+      <div class="kv"><span class="kl">powered_by</span><span class="kv-v">Composio tool resolver</span><span class="badge bp">✦ AI</span></div>
+    </div>
+  </div>`);
+  setPs(5,'done');
+
+  callCount += executions.length;
+  document.getElementById('bb-calls').textContent = callCount.toLocaleString();
+  document.getElementById('st-calls').textContent = callCount.toLocaleString();
+
+  // OUTCOME
+  addEl(`<div class="outcome">
+    <div class="oc-title">✓ ${executions.length} tool${executions.length>1?'s':''} executed · ${selectedAgent} · ${data.totalLatency}ms total</div>
+    <div class="oc-grid">
+      <div class="oi"><div class="ol">Tools resolved</div><div class="ov">${executions.length}</div></div>
+      <div class="oi"><div class="ol">Total latency</div><div class="ov">${data.totalLatency}ms</div></div>
+      <div class="oi"><div class="ol">Auth</div><div class="ov" style="color:var(--green);">Managed ✓</div></div>
+      <div class="oi"><div class="ol">AI engine</div><div class="ov" style="font-size:11px;">Composio resolver</div></div>
+    </div>
+    <div style="margin-top:7px;padding-top:6px;border-top:1px solid var(--gb);font-size:9.5px;font-family:var(--mono);color:var(--t3);">6 pipeline steps · resolve→auth→scope→execute→sandbox→respond · Shreyash Janbandhu · github.com/shreyash200120</div>
+  </div>`);
+
+  document.getElementById('rp-status').textContent = `${executions.length} tools · ${data.totalLatency}ms`;
+  btn.disabled=false; btn.textContent='▶ Execute Tool';
+  running=false;
+  toast(`✓ ${executions.length} tool${executions.length>1?'s':''} executed in ${data.totalLatency}ms`);
+}
+
+// AUTH
+async function loadAuth() {
+  try {
+    const res = await fetch('/api/platform', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'auth' }) });
+    const data = await res.json();
+    renderAuth(data.configs);
+  } catch(e) {
+    renderAuth({ github:{name:'GitHub',emoji:'🐙',color:'#24292E',type:'OAuth2',status:'connected',scopes:['repo','pull_requests'],calls:847,lastUsed:'2m ago'}, slack:{name:'Slack',emoji:'💬',color:'#4A154B',type:'OAuth2',status:'connected',scopes:['chat:write'],calls:312,lastUsed:'14m ago'}, linear:{name:'Linear',emoji:'📌',color:'#5E6AD2',type:'API Key',status:'connected',scopes:['issues:write'],calls:241,lastUsed:'32m ago'} });
+  }
+}
+
+function renderAuth(configs) {
+  document.getElementById('auth-grid').innerHTML = Object.entries(configs).map(([,c]) => `
+    <div class="auth-card">
+      <div class="ac-hd">
+        <div class="ac-icon" style="background:${c.color}18;">${c.emoji}</div>
+        <div><div class="ac-name">${c.name}</div><div class="ac-type">${c.type}</div></div>
+      </div>
+      <div class="ac-status">
+        <div class="status-pill"><div class="s-dot" style="background:${c.status==='connected'?'var(--green)':'var(--t3)'}"></div><span style="color:${c.status==='connected'?'var(--green)':'var(--t3)'};font-size:12px;">${c.status}</span></div>
+        ${c.calls?`<span class="calls-badge">${c.calls} calls</span>`:''}
+      </div>
+      ${c.scopes?.length?`<div class="ac-scopes">${c.scopes.join(' · ')}</div>`:''}
+      ${c.lastUsed?`<div style="font-size:10.5px;color:var(--t3);font-family:var(--mono);margin-top:4px;">Last used: ${c.lastUsed}</div>`:''}
+      <button class="connect-btn ${c.status==='connected'?'connected':''}" onclick="toast('${c.name} ${c.status==='connected'?'already connected':'OAuth flow started'}')">
+        ${c.status==='connected'?'✓ Connected':'+ Connect'}
+      </button>
+    </div>`).join('');
+}
+
+// LOGS
+async function loadLogs() {
+  try {
+    const res = await fetch('/api/platform', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'logs' }) });
+    const data = await res.json();
+    renderLogs(data.logs);
+    document.getElementById('bb-sr').textContent = data.successRate + '%';
+  } catch(e) {
+    renderLogs([
+      { ts:new Date(Date.now()-120000).toISOString(), toolkit:'github', tool:'GITHUB_CREATE_PR', agent:'Claude Agents', status:200, latencyMs:142 },
+      { ts:new Date(Date.now()-300000).toISOString(), toolkit:'slack', tool:'SLACK_SEND_MESSAGE', agent:'OpenAI Agents', status:200, latencyMs:89 },
+      { ts:new Date(Date.now()-480000).toISOString(), toolkit:'sentry', tool:'SENTRY_LIST_ISSUES', agent:'LangChain', status:200, latencyMs:210 },
+    ]);
+  }
+}
+
+const tkColors = { github:'#24292E', slack:'#4A154B', gmail:'#EA4335', linear:'#5E6AD2', notion:'#000', sentry:'#362D59', stripe:'#635BFF', vercel:'#000', jira:'#0052CC', hubspot:'#FF7A59', discord:'#5865F2', figma:'#F24E1E' };
+function getAgo(ts) { const d=Date.now()-new Date(ts).getTime(),m=Math.floor(d/60000),h=Math.floor(d/3600000); return h>0?`${h}h ago`:`${m}m ago`; }
+
+function renderLogs(logs) {
+  document.getElementById('logs-body').innerHTML = logs.map(l => `
+    <div class="log-row">
+      <span class="log-ts">${getAgo(l.ts)}</span>
+      <span class="log-tool" style="color:${tkColors[l.toolkit]||'#000'};">${l.tool}</span>
+      <span class="log-agent">${l.agent}</span>
+      <div class="log-status"><div style="width:6px;height:6px;border-radius:50%;background:${l.status===200?'var(--green)':'var(--red)'};"></div><span style="color:${l.status===200?'var(--green)':'var(--red)'};font-size:12px;">${l.status}</span></div>
+      <span class="log-lat" style="color:${l.latencyMs<150?'var(--green)':l.latencyMs<300?'var(--amber)':'var(--red)'}">${l.latencyMs}ms</span>
+      <span class="log-tk-badge" style="background:${tkColors[l.toolkit]||'#000'}18;color:${tkColors[l.toolkit]||'#000'};">${l.toolkit}</span>
+    </div>`).join('');
+}
+
+function filterLogs() {
+  const q = document.getElementById('logs-search').value.toLowerCase();
+  document.querySelectorAll('.log-row').forEach(r => { r.style.display = r.textContent.toLowerCase().includes(q)?'':'none'; });
+}
+
+// TOOLKITS
+async function loadToolkits() {
+  try {
+    const res = await fetch('/api/platform', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'toolkits' }) });
+    const data = await res.json();
+    renderToolkits(data.toolkits);
+  } catch(e) {
+    renderToolkits([
+      {name:'GitHub',emoji:'🐙',color:'#24292E',category:'DevOps',tools:12,popular:true},
+      {name:'Slack',emoji:'💬',color:'#4A154B',category:'Communication',tools:8,popular:true},
+      {name:'Linear',emoji:'📌',color:'#5E6AD2',category:'PM',tools:9,popular:true},
+      {name:'Notion',emoji:'📄',color:'#000',category:'Productivity',tools:7,popular:false},
+      {name:'Sentry',emoji:'🔍',color:'#362D59',category:'Monitoring',tools:6,popular:false},
+      {name:'Stripe',emoji:'💳',color:'#635BFF',category:'Payments',tools:14,popular:true},
+      {name:'Gmail',emoji:'✉',color:'#EA4335',category:'Email',tools:6,popular:true},
+      {name:'Vercel',emoji:'▲',color:'#000',category:'DevOps',tools:5,popular:false},
+    ]);
+  }
+}
+
+function renderToolkits(tks) {
+  document.getElementById('toolkits-grid').innerHTML = tks.map(t => `
+    <div class="tkb-card" onclick="toast('Opening ${t.name} toolkit — ${t.tools} tools')">
+      <div class="tkb-top">
+        <span class="tkb-icon">${t.emoji}</span>
+        <div><div class="tkb-name">${t.name}</div><div class="tkb-cat">${t.category}</div></div>
+        ${t.popular?`<span class="tkb-popular">Popular</span>`:''}
+      </div>
+      <div class="tkb-tools">${t.tools} tools available</div>
+    </div>`).join('');
+}
+
+// Auto-run on load
+setTimeout(() => execute(), 700);
+</script>
+</body>
+</html>
